@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="es" data-goal="deficit">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calculadora de Calorías — Déficit y Volumen Calórico</title>
+  <meta
+    name="description"
+    content="Calcula las calorías diarias requeridas para déficit calórico, mantenimiento o volumen muscular separando criterios por sexo, edad, altura y peso actual."
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="index.css" />
+</head>
+<body>
+  <div class="page-shell">
+    <header class="site-header">
+      <div class="header-copy">
+        <p class="eyebrow">Nutrición Clínica y Fisiología Deportiva</p>
+        <h1 class="site-title">Calculadora de Déficit y Volumen Calórico</h1>
+        <p class="site-subtitle">
+          Estima con precisión tu requerimiento energético diario separando tus parámetros biométricos por
+          <strong>sexo</strong>, <strong>edad</strong>, <strong>altura</strong> y <strong>peso actual</strong>.
+        </p>
+      </div>
+
+      <div class="formula-selector-wrap">
+        <label class="formula-label" for="select-formula">Ecuación metabólica</label>
+        <select id="select-formula" class="select-control" aria-label="Seleccionar ecuación metabólica">
+          <option value="mifflin" selected>Mifflin-St Jeor (Estándar clínico)</option>
+          <option value="harris">Harris-Benedict Revisada</option>
+        </select>
+      </div>
+    </header>
+
+    <main class="calculator-grid">
+      <!-- COLUMNA IZQUIERDA: Criterios individuales claramente separados -->
+      <section class="panel" aria-labelledby="heading-criteria">
+        <div class="panel-header">
+          <h2 id="heading-criteria" class="panel-title">Parámetros Biométricos</h2>
+          <button type="button" id="btn-reset" class="btn-text" title="Restaurar valores iniciales">
+            Restablecer
+          </button>
+        </div>
+
+        <form id="calorie-form" class="criteria-list" novalidate>
+          <!-- 1. SEXO BIOLÓGICO -->
+          <fieldset class="criterion-block">
+            <div class="criterion-header">
+              <legend class="criterion-label">
+                <span class="criterion-step">1</span>
+                Sexo biológico
+              </legend>
+              <span class="criterion-hint" id="hint-sex">Constante metabólica: +5 kcal</span>
+            </div>
+            <div class="segmented-group" role="group" aria-label="Seleccionar sexo biológico">
+              <button
+                type="button"
+                id="sex-male"
+                class="segment-btn"
+                data-sex="male"
+                aria-pressed="true"
+              >
+                <span>Hombre</span>
+                <span class="segment-sub" id="sub-male">Factor +5</span>
+              </button>
+              <button
+                type="button"
+                id="sex-female"
+                class="segment-btn"
+                data-sex="female"
+                aria-pressed="false"
+              >
+                <span>Mujer</span>
+                <span class="segment-sub" id="sub-female">Factor −161</span>
+              </button>
+            </div>
+          </fieldset>
+
+          <!-- 2. EDAD -->
+          <fieldset class="criterion-block">
+            <div class="criterion-header">
+              <label class="criterion-label" for="input-age">
+                <span class="criterion-step">2</span>
+                Edad
+              </label>
+              <span class="criterion-hint">Rango: 15 – 90 años</span>
+            </div>
+            <div class="metric-input-row">
+              <input
+                type="range"
+                id="slider-age"
+                class="range-slider"
+                min="15"
+                max="90"
+                step="1"
+                value="28"
+                aria-label="Deslizador de edad en años"
+              />
+              <div class="number-box">
+                <input
+                  type="number"
+                  id="input-age"
+                  class="number-input"
+                  min="15"
+                  max="90"
+                  step="1"
+                  value="28"
+                  inputmode="numeric"
+                />
+                <span class="unit-tag">años</span>
+              </div>
+            </div>
+          </fieldset>
+
+          <!-- 3. ALTURA -->
+          <fieldset class="criterion-block">
+            <div class="criterion-header">
+              <label class="criterion-label" for="input-height">
+                <span class="criterion-step">3</span>
+                Altura
+              </label>
+              <span class="criterion-hint">Rango: 130 – 225 cm</span>
+            </div>
+            <div class="metric-input-row">
+              <input
+                type="range"
+                id="slider-height"
+                class="range-slider"
+                min="130"
+                max="225"
+                step="1"
+                value="175"
+                aria-label="Deslizador de altura en centímetros"
+              />
+              <div class="number-box">
+                <input
+                  type="number"
+                  id="input-height"
+                  class="number-input"
+                  min="130"
+                  max="225"
+                  step="1"
+                  value="175"
+                  inputmode="numeric"
+                />
+                <span class="unit-tag">cm</span>
+              </div>
+            </div>
+          </fieldset>
+
+          <!-- 4. PESO ACTUAL -->
+          <fieldset class="criterion-block">
+            <div class="criterion-header">
+              <label class="criterion-label" for="input-weight">
+                <span class="criterion-step">4</span>
+                Peso actual
+              </label>
+              <span class="criterion-hint" id="hint-bmi">IMC actual: 24.2 kg/m²</span>
+            </div>
+            <div class="metric-input-row">
+              <input
+                type="range"
+                id="slider-weight"
+                class="range-slider"
+                min="35"
+                max="200"
+                step="0.5"
+                value="74"
+                aria-label="Deslizador de peso actual en kilogramos"
+              />
+              <div class="number-box">
+                <input
+                  type="number"
+                  id="input-weight"
+                  class="number-input"
+                  min="35"
+                  max="200"
+                  step="0.5"
+                  value="74"
+                  inputmode="decimal"
+                />
+                <span class="unit-tag">kg</span>
+              </div>
+            </div>
+          </fieldset>
+
+          <!-- 5. NIVEL DE ACTIVIDAD FÍSICA -->
+          <fieldset class="criterion-block">
+            <div class="criterion-header">
+              <label class="criterion-label" for="select-activity">
+                <span class="criterion-step">5</span>
+                Actividad física diaria
+              </label>
+              <span class="criterion-hint mono" id="hint-activity-mult">×1.55</span>
+            </div>
+            <select id="select-activity" class="select-control activity-select">
+              <option value="1.2">Sedentario (×1.20) — Poco o ningún ejercicio</option>
+              <option value="1.375">Ligero (×1.375) — Ejercicio suave 1 a 3 días/semana</option>
+              <option value="1.55" selected>Moderado (×1.55) — Entrenamiento 3 a 5 días/semana</option>
+              <option value="1.725">Activo (×1.725) — Entrenamiento intenso 6 a 7 días/semana</option>
+              <option value="1.9">Muy activo (×1.90) — Doble sesión o trabajo físico pesado</option>
+            </select>
+            <p class="activity-desc" id="activity-description">
+              Incluye actividades cotidianas más sesiones de fuerza o cardio moderado de 3 a 5 veces por semana.
+            </p>
+          </fieldset>
+        </form>
+      </section>
+
+      <!-- COLUMNA DERECHA: Selección de Objetivo y Resultados Energéticos -->
+      <section class="panel results-stack" aria-labelledby="heading-results" aria-live="polite">
+        <div class="panel-header">
+          <h2 id="heading-results" class="panel-title">Requerimiento Calórico Diario</h2>
+          <span class="criterion-hint mono" id="active-formula-badge">Mifflin-St Jeor</span>
+        </div>
+
+        <!-- Selector de Objetivo Principal + Intensidad -->
+        <div class="goal-switcher-bar">
+          <div class="segmented-group three-cols" role="group" aria-label="Seleccionar objetivo nutricional">
+            <button
+              type="button"
+              id="goal-deficit"
+              class="segment-btn"
+              data-goal-btn="deficit"
+              aria-pressed="true"
+            >
+              <span>Déficit Calórico</span>
+              <span class="segment-sub">Pérdida de grasa</span>
+            </button>
+            <button
+              type="button"
+              id="goal-maintenance"
+              class="segment-btn"
+              data-goal-btn="maintenance"
+              aria-pressed="false"
+            >
+              <span>Mantenimiento</span>
+              <span class="segment-sub">Peso estable</span>
+            </button>
+            <button
+              type="button"
+              id="goal-surplus"
+              class="segment-btn"
+              data-goal-btn="surplus"
+              aria-pressed="false"
+            >
+              <span>Volumen Calórico</span>
+              <span class="segment-sub">Masa muscular</span>
+            </button>
+          </div>
+
+          <!-- Nivel de intensidad para Déficit o Volumen -->
+          <div id="intensity-container" class="intensity-panel">
+            <div class="intensity-header">
+              <span id="intensity-title">Ritmo del déficit calórico</span>
+              <span class="mono" id="intensity-pct-badge">−20% sobre mantenimiento</span>
+            </div>
+            <div class="segmented-group three-cols" role="group" aria-label="Seleccionar intensidad del protocolo">
+              <button
+                type="button"
+                id="intensity-mild"
+                class="segment-btn"
+                data-intensity="mild"
+                aria-pressed="false"
+              >
+                <span id="label-mild">Ligero</span>
+                <span class="segment-sub" id="sub-mild">−12% kcal</span>
+              </button>
+              <button
+                type="button"
+                id="intensity-moderate"
+                class="segment-btn"
+                data-intensity="moderate"
+                aria-pressed="true"
+              >
+                <span id="label-moderate">Moderado (Ideal)</span>
+                <span class="segment-sub" id="sub-moderate">−20% kcal</span>
+              </button>
+              <button
+                type="button"
+                id="intensity-aggressive"
+                class="segment-btn"
+                data-intensity="aggressive"
+                aria-pressed="false"
+              >
+                <span id="label-aggressive">Avanzado</span>
+                <span class="segment-sub" id="sub-aggressive">−25% kcal</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Resultado Principal -->
+        <div class="hero-readout">
+          <div class="hero-main">
+            <span class="hero-kicker" id="hero-goal-kicker">Objetivo: Déficit Calórico Moderado</span>
+            <div class="hero-calories-line">
+              <output id="out-target-kcal" class="hero-calories-value tabular">2,146</output>
+              <span class="hero-calories-unit">kcal / día</span>
+            </div>
+            <p class="hero-delta" id="out-delta-summary">
+              −536 kcal diarias frente a tu gasto de mantenimiento (2,682 kcal)
+            </p>
+          </div>
+
+          <div class="hero-side-stats">
+            <div class="side-stat">
+              <span class="side-stat-label">Balance semanal</span>
+              <span class="side-stat-val" id="out-weekly-balance">−3,752 kcal</span>
+            </div>
+            <div class="side-stat">
+              <span class="side-stat-label">Ritmo estimado</span>
+              <span class="side-stat-val" id="out-weekly-rate">−0.49 kg / sem</span>
+            </div>
+            <div class="side-stat">
+              <span class="side-stat-label">Hidratación base</span>
+              <span class="side-stat-val" id="out-water">2.6 L / día</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Aviso clínico si cae por debajo del umbral recomendado -->
+        <div id="safety-alert" class="safety-notice" role="status" hidden></div>
+
+        <!-- Panorama Comparativo (TMB / Déficit / Mantenimiento / Volumen) -->
+        <div>
+          <h3 class="section-subtitle">
+            <span>Comparativa de Escenarios Energéticos</span>
+            <span class="criterion-hint">kcal / día</span>
+          </h3>
+          <div class="scenarios-table">
+            <div class="scenario-cell" id="cell-bmr">
+              <span class="scenario-name"><span class="dot dot-bmr"></span>Metabolismo Basal</span>
+              <span class="scenario-kcal tabular" id="out-bmr">1,730</span>
+              <span class="scenario-note">Reposo absoluto (TMB)</span>
+            </div>
+            <div class="scenario-cell is-active" id="cell-deficit">
+              <span class="scenario-name"><span class="dot dot-deficit"></span>Déficit (−20%)</span>
+              <span class="scenario-kcal tabular" id="out-ref-deficit">2,146</span>
+              <span class="scenario-note">Definición / pérdida grasa</span>
+            </div>
+            <div class="scenario-cell" id="cell-maintenance">
+              <span class="scenario-name"><span class="dot dot-maint"></span>Mantenimiento</span>
+              <span class="scenario-kcal tabular" id="out-tdee">2,682</span>
+              <span class="scenario-note">Gasto total diario (GET)</span>
+            </div>
+            <div class="scenario-cell" id="cell-surplus">
+              <span class="scenario-name"><span class="dot dot-surplus"></span>Volumen (+15%)</span>
+              <span class="scenario-kcal tabular" id="out-ref-surplus">3,084</span>
+              <span class="scenario-note">Hipertrofia / superávit</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Distribución sugerida de Macronutrientes -->
+        <div>
+          <h3 class="section-subtitle">
+            <span>Macronutrientes Sugeridos para tu Objetivo</span>
+            <span class="criterion-hint" id="macro-ratio-hint">Basado en tu peso corporal y meta</span>
+          </h3>
+          <div class="macro-bar-track" aria-hidden="true">
+            <div id="bar-protein" class="macro-bar-seg seg-protein" style="width: 28%"></div>
+            <div id="bar-carbs" class="macro-bar-seg seg-carbs" style="width: 45%"></div>
+            <div id="bar-fat" class="macro-bar-seg seg-fat" style="width: 27%"></div>
+          </div>
+          <div class="macro-rows">
+            <div class="macro-item">
+              <div class="macro-top">
+                <span>Proteínas</span>
+                <span class="mono" id="pct-protein">28%</span>
+              </div>
+              <div class="macro-grams" id="grams-protein">148 g</div>
+              <div class="macro-kcal" id="kcal-protein">592 kcal · 2.0 g/kg</div>
+            </div>
+            <div class="macro-item">
+              <div class="macro-top">
+                <span>Carbohidratos</span>
+                <span class="mono" id="pct-carbs">45%</span>
+              </div>
+              <div class="macro-grams" id="grams-carbs">242 g</div>
+              <div class="macro-kcal" id="kcal-carbs">968 kcal · Energía entreno</div>
+            </div>
+            <div class="macro-item">
+              <div class="macro-top">
+                <span>Grasas esenciales</span>
+                <span class="mono" id="pct-fat">27%</span>
+              </div>
+              <div class="macro-grams" id="grams-fat">65 g</div>
+              <div class="macro-kcal" id="kcal-fat">585 kcal · Soporte hormonal</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Desglose individual por criterio biométrico -->
+        <div class="criteria-breakdown">
+          <h3 class="section-subtitle">
+            <span>Impacto Individual de Cada Criterio en tu TMB</span>
+            <span class="criterion-hint">Desglose matemático exacto</span>
+          </h3>
+          <div class="breakdown-grid">
+            <div class="breakdown-row">
+              <span class="breakdown-key" id="bd-label-weight">Aporte por Peso actual (74 kg)</span>
+              <span class="breakdown-val" id="bd-val-weight">+740 kcal</span>
+            </div>
+            <div class="breakdown-row">
+              <span class="breakdown-key" id="bd-label-height">Aporte por Altura (175 cm)</span>
+              <span class="breakdown-val" id="bd-val-height">+1,094 kcal</span>
+            </div>
+            <div class="breakdown-row">
+              <span class="breakdown-key" id="bd-label-age">Ajuste por Edad (28 años)</span>
+              <span class="breakdown-val" id="bd-val-age">−140 kcal</span>
+            </div>
+            <div class="breakdown-row">
+              <span class="breakdown-key" id="bd-label-sex">Ajuste por Sexo (Hombre)</span>
+              <span class="breakdown-val" id="bd-val-sex">+5 kcal</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Acción para copiar reporte -->
+        <div class="actions-footer">
+          <button type="button" id="btn-copy-plan" class="btn-primary">
+            Copiar resumen nutricional
+          </button>
+          <span id="copy-status" class="copy-feedback" role="status" aria-live="polite"></span>
+        </div>
+      </section>
+    </main>
+
+    <!-- Guía Metodológica en Español -->
+    <section class="methodology-section" aria-label="Información metodológica">
+      <div class="method-col">
+        <h2>¿Cómo influyen sexo, edad, altura y peso?</h2>
+        <p>
+          El peso y la estatura determinan la masa tisular metabólicamente activa; la edad refleja la reducción gradual
+          del gasto basal en adultos (~5 kcal por año en Mifflin-St Jeor); y el sexo biológico ajusta la proporción
+          promedio de masa magra libre de grasa.
+        </p>
+      </div>
+      <div class="method-col">
+        <h2>¿Cómo elegir tu déficit calórico?</h2>
+        <p>
+          Un déficit moderado del <strong>15% al 20%</strong> bajo tu gasto total (GET) maximiza la oxidación de tejido
+          adiposo preservando la masa muscular y el rendimiento deportivo, acompañado de 1.8 a 2.2 g de proteína por kg
+          de peso.
+        </p>
+      </div>
+      <div class="method-col">
+        <h2>¿Cómo estructurar un volumen limpio?</h2>
+        <p>
+          Un superávit controlado del <strong>10% al 15%</strong> por encima del mantenimiento aporta la energía
+          necesaria para la síntesis proteica miofibrilar minimizando la acumulación innecesaria de grasa corporal.
+        </p>
+      </div>
+    </section>
+
+    <footer class="site-footer">
+      <span>Herramienta orientativa basada en ecuaciones de Mifflin-St Jeor (1990) y Roza-Shizgal (1984).</span>
+      <span>Consulta a un profesional de la nutrición para planes clínicos personalizados.</span>
+    </footer>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
